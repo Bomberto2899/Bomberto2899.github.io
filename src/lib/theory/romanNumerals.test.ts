@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { romanToChordSymbol } from './romanNumerals';
+import { romanToChordSymbol } from './chordNotation';
 
 describe('romanToChordSymbol', () => {
 	it('V7 in C major is G7', () => {

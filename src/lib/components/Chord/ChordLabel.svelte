@@ -1,25 +1,20 @@
 <script lang="ts">
 	import type { ChordEvent, Metadata } from '../../model/types';
 	import { getAccidentalPreference, getKey } from '../../metadata/fieldRegistry';
-	import { romanToChordSymbol } from '../../theory/romanNumerals';
-	import { chordSymbolToRoman } from '../../theory/literalChords';
+	import { convertChord } from '../../theory/chordNotation';
 	import { notationMode } from '../../state/notationMode.svelte';
 
 	let { chord, metadata }: { chord: ChordEvent; metadata: Metadata } = $props();
 
 	let displayText = $derived.by(() => {
-		const key = getKey(metadata);
-		const accidentalPref = getAccidentalPreference(metadata);
-		const wantsRoman = notationMode.current === 'roman';
-
-		if (chord.romanNumerals === wantsRoman) {
-			// Already authored in the requested notation.
-			return chord.text;
-		}
 		try {
-			return wantsRoman
-				? chordSymbolToRoman(chord.text, key, accidentalPref)
-				: romanToChordSymbol(chord.text, key, accidentalPref);
+			return convertChord(
+				chord.text,
+				chord.romanNumerals,
+				notationMode.current === 'roman',
+				getKey(metadata),
+				getAccidentalPreference(metadata)
+			);
 		} catch {
 			return chord.text;
 		}

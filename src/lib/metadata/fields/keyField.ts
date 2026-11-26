@@ -1,6 +1,6 @@
 import type { MetadataFieldDescriptor } from '../fieldRegistry';
 
-const KEY_PATTERN = /^[A-G](#|b)?m?$/;
+const KEY_PATTERN = /^[A-G](#|b)?(m|-|\+)?$/;
 const DEFAULT_KEY = 'C';
 
 export const keyField: MetadataFieldDescriptor<string> = {
@@ -17,6 +17,6 @@ export const keyField: MetadataFieldDescriptor<string> = {
 	validate(raw) {
 		return KEY_PATTERN.test(raw)
 			? null
-			: 'Expected a note name, optionally with # or b, and a trailing "m" for minor (e.g. "C", "F#", "Bbm")';
+			: 'Expected a note name, optionally with # or b, and a trailing "m" or "-" for minor (e.g. "C", "F#", "Bbm", "A-")';
 	}
 };

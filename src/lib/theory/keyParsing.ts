@@ -1,20 +1,10 @@
-import { noteNameToSemitone } from './pitchClasses';
-import type { Mode } from './scales';
+import { parseChordSymbol } from './literalChords';
+import { tonalityOfChord, type Tonality } from './chords';
 
-export interface KeyInfo {
-	tonicSemitone: number;
-	tonicName: string;
-	mode: Mode;
-}
-
-/** Parses a key like "C", "Am", "F#m", "Bbm". Trailing "m" marks minor, same convention as chord symbols. */
-export function parseKey(raw: string): KeyInfo {
-	const trimmed = raw.trim();
-	const isMinor = trimmed.length > 1 && trimmed.endsWith('m');
-	const tonicName = isMinor ? trimmed.slice(0, -1) : trimmed;
-	return {
-		tonicSemitone: noteNameToSemitone(tonicName),
-		tonicName,
-		mode: isMinor ? 'minor' : 'major'
-	};
+/**
+ * Parses a key like "C", "Am", "F#m", "Bb-". It's read as the tonic chord, so quality follows
+ * chord-symbol rules: "m" or "-" marks minor.
+ */
+export function parseKey(raw: string): Tonality {
+	return tonalityOfChord(parseChordSymbol(raw));
 }

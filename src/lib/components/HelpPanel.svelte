@@ -44,6 +44,20 @@
 					<code>romannumerals="true"</code> on a chord means it's written as a roman numeral
 					(e.g. <code>IV</code>) relative to the song's key.
 				</li>
+				<li>
+					Secondary chords: <code>V/V</code> is the V of the V key (D in C), <code>ii/V</code> is
+					Am in C. They chain: <code>V/V/V</code>.
+				</li>
+				<li>
+					Bass notes: a final <code>/</code> plus a scale degree of the key, e.g.
+					<code>IVmaj7/5</code> is Fmaj7/G and <code>V7#5/b2</code> is G7#5/Db in C. Literal chords
+					use a note: <code>Fmaj7/G</code>.
+				</li>
+				<li>
+					<code>-</code> means minor and <code>+</code> means major, in both notations
+					(<code>C-7</code>, <code>IV-</code>, <code>ii+</code>). Augmented is written
+					<code>aug</code> (<code>Vaug</code>).
+				</li>
 			</ul>
 		</div>
 

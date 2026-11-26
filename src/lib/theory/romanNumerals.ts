@@ -1,72 +1,82 @@
-import { spellNote, type Accidental } from './pitchClasses';
-import { parseKey } from './keyParsing';
-import { SCALE_TABLES } from './scales';
+import type { Accidental } from './pitchClasses';
+import {
+	ACCIDENTAL_OFFSET,
+	QUALITY_NOTATION,
+	degreeOfSemitone,
+	semitoneOfDegree,
+	splitQuality,
+	tonalityOfChord,
+	type Chord,
+	type Tonality
+} from './chords';
 
 // Longest tokens first so e.g. "III" isn't matched as "I" followed by leftover "II".
-const ROMAN_NUMERAL_PATTERN =
-	/^(b|#)?(vii|VII|iii|III|vi|VI|iv|IV|ii|II|v|V|i|I)(°|ø|\+)?(.*)$/;
+const ROMAN_NUMERAL_PATTERN = /^(b|#)?(vii|VII|iii|III|vi|VI|iv|IV|ii|II|v|V|i|I)(.*)$/;
 
-const DEGREE_BY_CORE: Record<string, number> = {
-	i: 1,
-	ii: 2,
-	iii: 3,
-	iv: 4,
-	v: 5,
-	vi: 6,
-	vii: 7
-};
+/** A bass note written as a scale degree of the song's key: the 5 in IV/5, the b2 in V7/b2. */
+const BASS_DEGREE_PATTERN = /^(b|#)?([1-7])$/;
 
-export interface ParsedRomanNumeral {
-	accidental: 'b' | '#' | null;
-	core: string;
-	isLowercase: boolean;
-	degree: number;
-	quality: '°' | 'ø' | '+' | null;
-	extension: string;
-}
+const ROMAN_CORE_BY_DEGREE = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 
-export function parseRomanNumeral(text: string): ParsedRomanNumeral {
-	const trimmed = text.trim();
-	const match = ROMAN_NUMERAL_PATTERN.exec(trimmed);
+/** Parses one numeral with no slashes (e.g. "V7", "bVII", "ii-7", "vii°") in a tonality. */
+function parseSingleNumeral(text: string, tonality: Tonality): Chord {
+	const match = ROMAN_NUMERAL_PATTERN.exec(text);
 	if (!match) {
 		throw new Error(`"${text}" is not a recognizable roman numeral chord`);
 	}
-	const [, accidental, core, quality, extension] = match;
+	const [, accidental, core, suffix] = match;
+	const degree = ROMAN_CORE_BY_DEGREE.indexOf(core.toUpperCase()) + 1;
 	const isLowercase = core === core.toLowerCase();
+	const { quality, extension } = splitQuality(suffix);
 	return {
-		accidental: (accidental as 'b' | '#' | null) ?? null,
-		core,
-		isLowercase,
-		degree: DEGREE_BY_CORE[core.toLowerCase()],
-		quality: (quality as '°' | 'ø' | '+' | null) ?? null,
-		extension: extension ?? ''
+		rootSemitone: semitoneOfDegree(tonality, degree, ACCIDENTAL_OFFSET[accidental ?? '']),
+		quality: quality ?? (isLowercase ? 'minor' : 'major'),
+		extension
 	};
 }
 
-/** Converts a roman-numeral chord (e.g. "V7", "iv", "bVII", "vii°") to a literal chord symbol given a key. */
-export function romanToChordSymbol(text: string, key: string, accidentalPref: Accidental): string {
-	const parsed = parseRomanNumeral(text);
-	const { tonicSemitone, mode } = parseKey(key);
+/**
+ * Parses a roman-numeral chord relative to a key. Supports
+ * - secondary chords: ii/V is the ii of the key whose tonic is V; they chain (V/V/V);
+ * - bass degrees of the key after a final slash: IVmaj7/5, V7#5/b2.
+ */
+export function parseRomanNumeral(text: string, key: Tonality): Chord {
+	const segments = text.trim().split('/');
 
-	const degreeSemitone = SCALE_TABLES[mode][parsed.degree - 1];
-	const accidentalOffset = parsed.accidental === 'b' ? -1 : parsed.accidental === '#' ? 1 : 0;
-	const rootSemitone = ((tonicSemitone + degreeSemitone + accidentalOffset) % 12 + 12) % 12;
-	const rootName = spellNote(rootSemitone, accidentalPref);
-
-	let qualitySuffix: string;
-	switch (parsed.quality) {
-		case '°':
-			qualitySuffix = 'dim' + parsed.extension;
-			break;
-		case 'ø':
-			qualitySuffix = 'm7b5';
-			break;
-		case '+':
-			qualitySuffix = 'aug' + parsed.extension;
-			break;
-		default:
-			qualitySuffix = (parsed.isLowercase ? 'm' : '') + parsed.extension;
+	let bassSemitone: number | undefined;
+	const bassMatch = segments.length > 1 ? BASS_DEGREE_PATTERN.exec(segments[segments.length - 1]) : null;
+	if (bassMatch) {
+		segments.pop();
+		bassSemitone = semitoneOfDegree(key, Number(bassMatch[2]), ACCIDENTAL_OFFSET[bassMatch[1] ?? '']);
 	}
 
-	return rootName + qualitySuffix;
+	// Trailing numerals are the tonicised keys, innermost last. Anything before them is the
+	// chord itself, which may contain a slash of its own (I6/9).
+	let chordEnd = segments.length;
+	while (chordEnd > 1 && ROMAN_NUMERAL_PATTERN.test(segments[chordEnd - 1])) chordEnd--;
+
+	let tonality = key;
+	for (let i = segments.length - 1; i >= chordEnd; i--) {
+		tonality = tonalityOfChord(parseSingleNumeral(segments[i], tonality));
+	}
+
+	const chord = parseSingleNumeral(segments.slice(0, chordEnd).join('/'), tonality);
+	return bassSemitone === undefined ? chord : { ...chord, bassSemitone };
+}
+
+/** Writes a chord as a roman numeral relative to a key, with any bass as a scale degree (IV/5). */
+export function formatRomanNumeral(chord: Chord, key: Tonality, accidentalPref: Accidental): string {
+	const { degree, accidental } = degreeOfSemitone(key, chord.rootSemitone, accidentalPref);
+	const notation = QUALITY_NOTATION[chord.quality];
+	const core = ROMAN_CORE_BY_DEGREE[degree - 1];
+
+	let bass = '';
+	if (chord.bassSemitone !== undefined) {
+		const bassDegree = degreeOfSemitone(key, chord.bassSemitone, accidentalPref);
+		bass = `/${bassDegree.accidental}${bassDegree.degree}`;
+	}
+
+	return (
+		accidental + (notation.minor ? core.toLowerCase() : core) + notation.roman + chord.extension + bass
+	);
 }
