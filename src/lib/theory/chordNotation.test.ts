@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chordSymbolToRoman, romanToChordSymbol } from './chordNotation';
+import { chordDegrees, chordSymbolToRoman, romanToChordSymbol, typesetChord } from './chordNotation';
 
 describe('secondary chords (numeral/numeral)', () => {
 	it.each([
@@ -74,5 +74,28 @@ describe('+ and - as major and minor', () => {
 	it('maj stays an extension, so a minor-major seventh keeps its quality', () => {
 		expect(romanToChordSymbol('imaj7', 'C', 'flat')).toBe('Cmmaj7');
 		expect(chordSymbolToRoman('Cmmaj7', 'C', 'flat')).toBe('imaj7');
+	});
+});
+
+describe('typesetChord', () => {
+	it('shows flats as ♭ and maj as Δ', () => {
+		expect(typesetChord('Bbmaj7/Db')).toBe('B♭Δ7/D♭');
+		expect(typesetChord('bVIImaj7/b2')).toBe('♭VIIΔ7/♭2');
+		expect(typesetChord('G7#5')).toBe('G7#5');
+	});
+});
+
+describe('chordDegrees', () => {
+	it.each([
+		['G7', false, { root: 5, bass: undefined }],
+		['Am', false, { root: 6, bass: undefined }],
+		['V', true, { root: 5, bass: undefined }],
+		['bVII', true, { root: 7, bass: undefined }],
+		['V/V', true, { root: 2, bass: undefined }],
+		['Fmaj7/G', false, { root: 4, bass: 5 }],
+		['V7#5/b2', true, { root: 5, bass: 2 }],
+		['C6/9', false, { root: 1, bass: undefined }]
+	])('%s in C', (text, isRoman, degrees) => {
+		expect(chordDegrees(text, isRoman, 'C', 'flat')).toEqual(degrees);
 	});
 });

@@ -1,5 +1,5 @@
 import type { Bar, Section, Song } from '../model/types';
-import { cloneSection, createBlankBar, createBlankSection, createBlankSong } from '../model/blankSong';
+import { cloneBar, cloneSection, createBlankBar, createBlankSection, createBlankSong } from '../model/blankSong';
 
 let song = $state<Song>(createBlankSong());
 /** Set when a section is added from the UI so its view can open straight into renaming. */
@@ -44,6 +44,12 @@ export const songStore = {
 			section = song.sections[song.sections.length - 1];
 		}
 		section.bars.push(createBlankBar());
+	},
+	/** Inserts a copy of the bar right after it. */
+	duplicateBar(barId: string) {
+		const found = findBar(barId);
+		if (!found) return;
+		found.section.bars.splice(found.index + 1, 0, cloneBar($state.snapshot(found.section.bars[found.index])));
 	},
 	deleteBar(barId: string) {
 		const found = findBar(barId);

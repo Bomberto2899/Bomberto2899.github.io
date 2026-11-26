@@ -3,7 +3,7 @@
 	import { metadataFieldRegistry } from '../../metadata/fieldRegistry';
 	import { songStore } from '../../state/songStore.svelte';
 	import { notationMode } from '../../state/notationMode.svelte';
-	import { viewOptions } from '../../state/viewOptions.svelte';
+	import { VIEW_FLAGS, viewOptions } from '../../state/viewOptions.svelte';
 	import MetadataFieldInput from './MetadataFieldInput.svelte';
 
 	let { metadata }: { metadata: Metadata } = $props();
@@ -36,23 +36,19 @@
 		</div>
 	</div>
 
-	<div class="field">
-		<span class="label">Form graph</span>
-		<div class="toggle">
-			<button
-				class:active={viewOptions.showFormGraph}
-				onclick={() => viewOptions.setShowFormGraph(true)}
-			>
-				On
-			</button>
-			<button
-				class:active={!viewOptions.showFormGraph}
-				onclick={() => viewOptions.setShowFormGraph(false)}
-			>
-				Off
-			</button>
+	{#each VIEW_FLAGS as { flag, label } (flag)}
+		<div class="field">
+			<span class="label">{label}</span>
+			<div class="toggle">
+				<button class:active={viewOptions.get(flag)} onclick={() => viewOptions.set(flag, true)}>
+					On
+				</button>
+				<button class:active={!viewOptions.get(flag)} onclick={() => viewOptions.set(flag, false)}>
+					Off
+				</button>
+			</div>
 		</div>
-	</div>
+	{/each}
 </div>
 
 <style>

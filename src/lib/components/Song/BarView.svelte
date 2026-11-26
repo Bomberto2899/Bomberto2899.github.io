@@ -68,6 +68,11 @@
 		if (edit) applyEdit(textareaEl, edit);
 	}
 
+	function duplicateBar(event: MouseEvent) {
+		event.stopPropagation();
+		songStore.duplicateBar(bar.id);
+	}
+
 	function deleteBar(event: MouseEvent) {
 		event.stopPropagation();
 		songStore.deleteBar(bar.id);
@@ -84,7 +89,10 @@
 			onkeydown={(e) => e.key === 'Enter' && enterEditMode()}
 		>
 			<BarRenderer {bar} {barNumber} {metadata} />
-			<button class="delete-bar" onclick={deleteBar} title="Delete this bar">&times;</button>
+			<div class="bar-actions">
+				<button class="bar-action" onclick={duplicateBar} title="Duplicate this bar">⧉</button>
+				<button class="bar-action delete-bar" onclick={deleteBar} title="Delete this bar">&times;</button>
+			</div>
 		</div>
 	{:else}
 		<div class="bar-editor">
@@ -114,10 +122,14 @@
 		background: #f5f7fa;
 	}
 
-	.delete-bar {
+	.bar-actions {
 		position: absolute;
 		top: 0;
 		right: 0;
+		display: flex;
+	}
+
+	.bar-action {
 		border: none;
 		background: transparent;
 		color: #bbb;
@@ -125,6 +137,10 @@
 		line-height: 1;
 		cursor: pointer;
 		padding: 0.2rem 0.4rem;
+	}
+
+	.bar-action:hover {
+		color: #1a4d8f;
 	}
 
 	.delete-bar:hover {
@@ -158,7 +174,7 @@
 	}
 
 	@media print {
-		.delete-bar {
+		.bar-actions {
 			display: none;
 		}
 	}

@@ -12,8 +12,18 @@ interface SpecialAlias {
 	expand: (indent: string) => { text: string; caretOffset: number };
 }
 
-/** Aliases that expand to something other than a `<keyword></keyword>` tag pair. */
+/** `<tag attributes></tag>` with the caret between the tags. */
+function tagPair(tag: string, attributes = '') {
+	const openTag = `<${tag}${attributes ? ' ' + attributes : ''}>`;
+	return { text: `${openTag}</${tag}>`, caretOffset: openTag.length };
+}
+
+/** Aliases that expand to something other than a plain `<keyword></keyword>` tag pair. */
 const SPECIAL_ALIASES: Record<string, SpecialAlias> = {
+	rc: {
+		description: 'A chord written as a roman numeral: <chord romannumerals="true"></chord>.',
+		expand: () => tagPair('chord', 'romannumerals="true"')
+	},
 	split: {
 		description: 'Inside a <lyric>: ends it at the cursor and starts a new <lyric> on the next line.',
 		expand: (indent) => {
@@ -47,19 +57,8 @@ export function aliasExpansionEdit(value: string, caret: number): TextEdit | nul
 	if (!match) return null;
 	const keyword = match[1];
 
-	const special = SPECIAL_ALIASES[keyword];
-	if (special) {
-		const lineStart = beforeCaret.lastIndexOf('\n') + 1;
-		const indent = /^[ \t]*/.exec(beforeCaret.slice(lineStart))![0];
-		const { text, caretOffset } = special.expand(indent);
-		return { start: match.index, end: caret, text, cursor: match.index + caretOffset };
-	}
-
-	const openTag = `<${keyword}>`;
-	return {
-		start: match.index,
-		end: caret,
-		text: `${openTag}</${keyword}>`,
-		cursor: match.index + openTag.length
-	};
+	const lineStart = beforeCaret.lastIndexOf('\n') + 1;
+	const indent = /^[ \t]*/.exec(beforeCaret.slice(lineStart))![0];
+	const { text, caretOffset } = SPECIAL_ALIASES[keyword]?.expand(indent) ?? tagPair(keyword);
+	return { start: match.index, end: caret, text, cursor: match.index + caretOffset };
 }

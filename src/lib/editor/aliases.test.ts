@@ -22,6 +22,13 @@ describe('aliasExpansionEdit', () => {
 		});
 	});
 
+	it('\\rc expands into a roman-numeral chord', () => {
+		expect(expand('\\rc')).toEqual({
+			text: '<chord romannumerals="true"></chord>',
+			cursor: '<chord romannumerals="true">'.length
+		});
+	});
+
 	it('returns null when the caret is not right after an alias', () => {
 		expect(aliasExpansionEdit('<bar>', 5)).toBeNull();
 		expect(aliasExpansionEdit('\\lyric ', 7)).toBeNull();

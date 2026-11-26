@@ -20,7 +20,7 @@
 </script>
 
 <SongHeader metadata={song.metadata} />
-{#if viewOptions.showFormGraph}
+{#if viewOptions.get('showFormGraph')}
 	<FormGraph sections={song.sections} />
 {/if}
 <MetadataPanel metadata={song.metadata} />

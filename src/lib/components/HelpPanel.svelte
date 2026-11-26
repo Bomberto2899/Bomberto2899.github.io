@@ -58,6 +58,17 @@
 					(<code>C-7</code>, <code>IV-</code>, <code>ii+</code>). Augmented is written
 					<code>aug</code> (<code>Vaug</code>).
 				</li>
+				<li>
+					Flats (<code>b</code>) are shown as ♭ and <code>maj</code> as Δ.
+				</li>
+				<li>
+					With Degree colours on, each chord is coloured by its root's scale degree in the key, and a
+					slash bass by its own degree.
+				</li>
+				<li>
+					Chords and lyrics without a <code>beat</code> keep their written order: one written after
+					<code>beat="2"</code> goes after beat 2.
+				</li>
 			</ul>
 		</div>
 

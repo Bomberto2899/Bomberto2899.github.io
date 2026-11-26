@@ -1,23 +1,37 @@
-const FORM_GRAPH_KEY = 'leadsheet-tool:show-form-graph';
+/** On/off view preferences, remembered in localStorage. Add one here and it gets a toggle in the panel. */
+const FLAGS = {
+	showFormGraph: { label: 'Form graph', storageKey: 'leadsheet-tool:show-form-graph', default: false },
+	colourDegrees: { label: 'Degree colours', storageKey: 'leadsheet-tool:colour-degrees', default: true }
+};
 
-function readStoredFlag(key: string): boolean {
+export type ViewFlag = keyof typeof FLAGS;
+
+function readStoredFlag(flag: ViewFlag): boolean {
 	try {
-		return localStorage.getItem(key) === 'true';
+		const stored = localStorage.getItem(FLAGS[flag].storageKey);
+		return stored === null ? FLAGS[flag].default : stored === 'true';
 	} catch {
-		return false;
+		return FLAGS[flag].default;
 	}
 }
 
-let showFormGraph = $state(readStoredFlag(FORM_GRAPH_KEY));
+const values = $state(
+	Object.fromEntries(Object.keys(FLAGS).map((flag) => [flag, readStoredFlag(flag as ViewFlag)])) as Record<
+		ViewFlag,
+		boolean
+	>
+);
+
+export const VIEW_FLAGS = (Object.keys(FLAGS) as ViewFlag[]).map((flag) => ({ flag, label: FLAGS[flag].label }));
 
 export const viewOptions = {
-	get showFormGraph() {
-		return showFormGraph;
+	get(flag: ViewFlag): boolean {
+		return values[flag];
 	},
-	setShowFormGraph(value: boolean) {
-		showFormGraph = value;
+	set(flag: ViewFlag, value: boolean) {
+		values[flag] = value;
 		try {
-			localStorage.setItem(FORM_GRAPH_KEY, String(value));
+			localStorage.setItem(FLAGS[flag].storageKey, String(value));
 		} catch {
 			// A view preference; losing it is harmless.
 		}
