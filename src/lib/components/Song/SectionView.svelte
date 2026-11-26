@@ -3,6 +3,9 @@
 	import type { Metadata, Section } from '../../model/types';
 	import { songStore } from '../../state/songStore.svelte';
 	import BarView from './BarView.svelte';
+	import BarRenderer from './BarRenderer.svelte';
+	import { chordDragActive } from '../../editor/chordDrag.svelte';
+	import { createBlankBar } from '../../model/blankSong';
 	import { viewOptions } from '../../state/viewOptions.svelte';
 
 	let {
@@ -49,6 +52,9 @@
 			songStore.deleteSection(section.id);
 		}
 	}
+
+	/** Stands in for the bar a chord dropped after the last bar creates. */
+	const ghostBar = createBlankBar();
 
 	onMount(() => {
 		if (songStore.sectionAwaitingRename === section.id) {
@@ -104,6 +110,20 @@
 			{#each section.bars as bar, i (bar.id)}
 				<BarView {bar} barNumber={firstBarNumber + i} {metadata} />
 			{/each}
+			{#if chordDragActive.current && !collapsed}
+				<!-- Dropping a chord after the last bar adds a bar there with the chord in it. -->
+				<div class="ghost-bar" title="Drop to add a bar">
+					<BarRenderer
+						bar={ghostBar}
+						barNumber={firstBarNumber + section.bars.length}
+						{metadata}
+						onChordDrop={(chord, beat, copy) => {
+							const barId = songStore.addBar(section.id);
+							if (barId) songStore.dropChord(chord, barId, beat, copy);
+						}}
+					/>
+				</div>
+			{/if}
 		</div>
 
 		<button class="add-bar" onclick={() => songStore.addBar(section.id)}>+ Add bar</button>
@@ -128,26 +148,26 @@
 		padding: 0.1rem 0.2rem;
 		font-size: 1rem;
 		font-weight: 700;
-		color: #1a1a1a;
+		color: var(--text);
 		cursor: pointer;
 		border-radius: 3px;
 	}
 
 	.name:hover {
-		background: #f5f7fa;
+		background: var(--surface);
 	}
 
 	.unnamed .name {
 		font-weight: 400;
 		font-size: 0.8rem;
-		color: #aaa;
+		color: var(--text-faint);
 	}
 
 	.name-input {
 		font-size: 1rem;
 		font-weight: 700;
 		padding: 0.1rem 0.3rem;
-		border: 1px solid #7aa7d9;
+		border: 1px solid var(--accent-soft);
 		border-radius: 3px;
 	}
 
@@ -156,7 +176,7 @@
 	.add-bar {
 		border: none;
 		background: transparent;
-		color: #bbb;
+		color: var(--text-ghost);
 		cursor: pointer;
 	}
 
@@ -164,17 +184,17 @@
 		width: 1.25rem;
 		padding: 0.1rem 0;
 		font-size: 0.8rem;
-		color: #888;
+		color: var(--text-faint);
 	}
 
 	.collapse:hover,
 	.section-action:hover {
-		color: #1a4d8f;
+		color: var(--accent);
 	}
 
 	.summary {
 		font-size: 0.8rem;
-		color: #888;
+		color: var(--text-faint);
 	}
 
 	.section-action {
@@ -189,9 +209,11 @@
 		opacity: 1;
 	}
 
+	/* Bars keep their own width and only shrink when a line of them doesn't fit the window. */
 	.bar-grid {
+		--bar-width: 28rem;
 		display: grid;
-		grid-template-columns: repeat(var(--bars-per-line), minmax(0, 1fr));
+		grid-template-columns: repeat(var(--bars-per-line), minmax(0, var(--bar-width)));
 		column-gap: 0.5rem;
 	}
 
@@ -199,8 +221,15 @@
 		display: none;
 	}
 
+	.ghost-bar {
+		opacity: 0.6;
+		outline: 1px dashed var(--accent-soft);
+		outline-offset: -2px;
+		border-radius: 4px;
+	}
+
 	.delete-section:hover {
-		color: #c0392b;
+		color: var(--danger);
 	}
 
 	.add-bar {
@@ -210,18 +239,12 @@
 	}
 
 	.add-bar:hover {
-		color: #1a4d8f;
+		color: var(--accent);
 	}
 
 	@media print {
 		/* A printed leadsheet always shows every bar, even from minimised sections. */
-		.bar-grid {
-		display: grid;
-		grid-template-columns: repeat(var(--bars-per-line), minmax(0, 1fr));
-		column-gap: 0.5rem;
-	}
-
-	.collapsed .section-body {
+		.collapsed .section-body {
 			display: block;
 		}
 

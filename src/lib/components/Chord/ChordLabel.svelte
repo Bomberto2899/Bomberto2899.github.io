@@ -5,8 +5,8 @@
 	import { notationMode } from '../../state/notationMode.svelte';
 	import { viewOptions } from '../../state/viewOptions.svelte';
 
-	/** One colour per scale degree, I to VII. Arbitrary, just distinct and readable on white. */
-	const DEGREE_COLOURS = ['#1a4d8f', '#138a8a', '#8e44ad', '#2e7d32', '#c62828', '#ad1457', '#d97706'];
+	/** One colour per scale degree, I to VII: --degree-1 … --degree-7 in app.css, per theme. */
+	const degreeColour = (degree: number) => `var(--degree-${degree})`;
 
 	interface Part {
 		text: string;
@@ -29,7 +29,7 @@
 			);
 			const degrees = chordDegrees(chord.text, chord.romanNumerals, key, accidentalPref);
 			const colourOf = (degree: number) =>
-				viewOptions.get('colourDegrees') ? DEGREE_COLOURS[degree - 1] : undefined;
+				viewOptions.get('colourDegrees') ? degreeColour(degree) : undefined;
 			if (degrees.bass === undefined) return [{ text, colour: colourOf(degrees.root) }];
 			// In both notations the bass is written after the last slash (C/E, I/3).
 			const slash = text.lastIndexOf('/');
@@ -51,7 +51,7 @@
 <style>
 	.chord span {
 		font-weight: 700;
-		color: var(--chord-color, #1a4d8f);
+		color: var(--chord-color, var(--chord));
 	}
 
 	.chord.roman {

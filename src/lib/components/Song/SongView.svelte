@@ -41,7 +41,7 @@
 	}
 
 	.empty {
-		color: #888;
+		color: var(--text-faint);
 		font-size: 0.9rem;
 	}
 </style>

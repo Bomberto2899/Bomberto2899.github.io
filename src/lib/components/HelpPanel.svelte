@@ -66,12 +66,16 @@
 					slash bass by its own degree.
 				</li>
 				<li>
-					The Chord palette on the right lists the key's chords. Pick a colour tone in its dropdown,
+					The Chord palette lists the key's chords; drag its header to move it. Pick a colour tone in its dropdown,
 					then drag the chord onto a beat of a bar. It's written in the notation you're viewing.
 				</li>
 				<li>
 					Chords already in a bar can be dragged to another beat or bar. Hold <kbd>Ctrl</kbd> while
 					dropping to copy instead of move. A plain click still opens the bar's XML.
+				</li>
+				<li>
+					While you drag a chord, a dashed bar appears after each section's last bar. Drop the chord
+					there to add a new bar with the chord on that beat.
 				</li>
 				<li>
 					Chords and lyrics without a <code>beat</code> keep their written order: one written after
@@ -107,11 +111,11 @@
 	.help {
 		margin-top: 0.5rem;
 		padding: 0.75rem 1rem;
-		border: 1px solid #ddd;
+		border: 1px solid var(--border);
 		border-radius: 4px;
-		background: #fcfcfd;
+		background: var(--surface);
 		font-size: 0.85rem;
-		color: #333;
+		color: var(--text);
 	}
 
 	.help-header {
@@ -130,7 +134,7 @@
 		font-size: 0.8rem;
 		text-transform: uppercase;
 		letter-spacing: 0.03em;
-		color: #555;
+		color: var(--text-muted);
 	}
 
 	.columns {
@@ -146,7 +150,7 @@
 	pre {
 		margin: 0.35rem 0;
 		padding: 0.5rem;
-		background: #f3f5f8;
+		background: var(--surface);
 		border-radius: 4px;
 		font-size: 0.8rem;
 		tab-size: 2;
@@ -161,11 +165,11 @@
 
 	kbd {
 		padding: 0 0.25rem;
-		border: 1px solid #ccc;
+		border: 1px solid var(--border-strong);
 		border-bottom-width: 2px;
 		border-radius: 3px;
 		font-size: 0.75rem;
-		background: white;
+		background: var(--field-bg);
 	}
 
 	ul {
@@ -195,7 +199,7 @@
 	.close {
 		border: none;
 		background: transparent;
-		color: #999;
+		color: var(--text-faint);
 		font-size: 1.1rem;
 		line-height: 1;
 		cursor: pointer;
@@ -203,6 +207,6 @@
 	}
 
 	.close:hover {
-		color: #333;
+		color: var(--text);
 	}
 </style>

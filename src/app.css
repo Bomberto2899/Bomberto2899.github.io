@@ -1,6 +1,81 @@
+/*
+ * Every colour in the app is one of these. The light set is the default (and what prints);
+ * on screen, the dark set takes over when the browser or system asks for dark.
+ */
 :root {
 	color-scheme: light;
 	font: 15px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;
+
+	--bg: #fff;
+	--text: #222;
+	--text-muted: #555;
+	--text-faint: #888;
+	--text-ghost: #bbb;
+	--surface: #f6f7f9;
+	--hover-bg: #eef2f7;
+	--field-bg: #fff;
+	--border: #ddd;
+	--border-strong: #ccc;
+	--bar-line: #999;
+	--gridline: #eee;
+	--accent: #1a4d8f;
+	--accent-fill: #1a4d8f;
+	--on-accent: #fff;
+	--accent-soft: #7aa7d9;
+	--accent-tint: rgba(26, 77, 143, 0.12);
+	--danger: #c0392b;
+	--error-bg: #fdeaea;
+	--error-border: #e2a1a1;
+	--error-text: #8a1f1f;
+	--shadow: rgba(0, 0, 0, 0.08);
+
+	/* Chords: one colour when degree colours are off, else one per scale degree, I to VII. */
+	--chord: #1a4d8f;
+	--degree-1: #1a4d8f;
+	--degree-2: #138a8a;
+	--degree-3: #8e44ad;
+	--degree-4: #2e7d32;
+	--degree-5: #c62828;
+	--degree-6: #ad1457;
+	--degree-7: #d97706;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+	:root {
+		color-scheme: dark;
+
+		--bg: #16181d;
+		--text: #e3e5ea;
+		--text-muted: #a9aeb8;
+		--text-faint: #7f8591;
+		--text-ghost: #5b616c;
+		--surface: #1e2128;
+		--hover-bg: #2a2f38;
+		--field-bg: #252931;
+		--border: #333842;
+		--border-strong: #454b56;
+		--bar-line: #6c727d;
+		--gridline: #2a2e36;
+		--accent: #7fb3f0;
+		--accent-fill: #2f62a8;
+		--on-accent: #fff;
+		--accent-soft: #4f7fb8;
+		--accent-tint: rgba(127, 179, 240, 0.16);
+		--danger: #ff7b6e;
+		--error-bg: #3a1d1f;
+		--error-border: #7a3a3a;
+		--error-text: #ffb4ae;
+		--shadow: rgba(0, 0, 0, 0.45);
+
+		--chord: #7fb3f0;
+		--degree-1: #7fb3f0;
+		--degree-2: #4fd1c5;
+		--degree-3: #c79cf2;
+		--degree-4: #7cd38a;
+		--degree-5: #ff7b72;
+		--degree-6: #f083ba;
+		--degree-7: #f5a63a;
+	}
 }
 
 * {
@@ -9,8 +84,8 @@
 
 body {
 	margin: 0;
-	background: #fff;
-	color: #222;
+	background: var(--bg);
+	color: var(--text);
 }
 
 button,
@@ -20,8 +95,10 @@ textarea {
 	font: inherit;
 }
 
-@media print {
-	body {
-		background: white;
-	}
+/* Text fields and dropdowns use the theme's field colour instead of the browser's own grey. */
+input:not([type='range'], [type='checkbox'], [type='radio']),
+select,
+textarea {
+	background-color: var(--field-bg);
+	color: var(--text);
 }

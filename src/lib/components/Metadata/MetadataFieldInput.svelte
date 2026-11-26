@@ -60,7 +60,7 @@
 	}
 
 	.label {
-		color: #555;
+		color: var(--text-muted);
 		font-size: 0.75rem;
 		text-transform: uppercase;
 		letter-spacing: 0.03em;
@@ -70,12 +70,12 @@
 	select {
 		font-size: 0.9rem;
 		padding: 0.3rem 0.4rem;
-		border: 1px solid #ccc;
+		border: 1px solid var(--border-strong);
 		border-radius: 4px;
 	}
 
 	.error {
-		color: #c0392b;
+		color: var(--danger);
 		font-size: 0.75rem;
 	}
 </style>

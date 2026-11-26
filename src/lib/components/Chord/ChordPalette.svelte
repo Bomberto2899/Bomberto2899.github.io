@@ -3,10 +3,10 @@
 	import { getAccidentalPreference, getKey } from '../../metadata/fieldRegistry';
 	import { parseKey } from '../../theory/keyParsing';
 	import { formatRomanNumeral } from '../../theory/romanNumerals';
-	import { convertChord } from '../../theory/chordNotation';
+	import { convertChord, typesetChord } from '../../theory/chordNotation';
 	import { COLOUR_TONES } from '../../theory/diatonic';
 	import { notationMode } from '../../state/notationMode.svelte';
-	import { startChordDrag } from '../../editor/chordDrag';
+	import { startChordDrag } from '../../editor/chordDrag.svelte';
 	import ChordLabel from './ChordLabel.svelte';
 
 	let { metadata }: { metadata: Metadata } = $props();
@@ -40,10 +40,79 @@
 		);
 		startChordDrag(event, { text, romanNumerals: toRoman });
 	}
+
+	/** The panel floats; drag its header to move it. Where it was left is remembered. */
+	const POSITION_KEY = 'leadsheet-tool:chord-palette-position';
+
+	let panel: HTMLElement;
+	let position = $state<{ x: number; y: number } | null>(readPosition());
+	let grab: { dx: number; dy: number } | null = null;
+
+	function readPosition(): { x: number; y: number } | null {
+		try {
+			const stored = JSON.parse(localStorage.getItem(POSITION_KEY) ?? 'null');
+			return typeof stored?.x === 'number' && typeof stored?.y === 'number' ? stored : null;
+		} catch {
+			return null;
+		}
+	}
+
+	/** Keeps the panel fully on screen, so it can't be lost off an edge or after a resize. */
+	function clamp(x: number, y: number) {
+		const maxX = Math.max(0, window.innerWidth - panel.offsetWidth);
+		const maxY = Math.max(0, window.innerHeight - panel.offsetHeight);
+		return { x: Math.min(Math.max(0, x), maxX), y: Math.min(Math.max(0, y), maxY) };
+	}
+
+	function onGrab(event: PointerEvent) {
+		if (event.button !== 0) return;
+		const rect = panel.getBoundingClientRect();
+		grab = { dx: event.clientX - rect.left, dy: event.clientY - rect.top };
+		(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+		event.preventDefault();
+	}
+
+	function onMove(event: PointerEvent) {
+		if (!grab) return;
+		position = clamp(event.clientX - grab.dx, event.clientY - grab.dy);
+	}
+
+	function onRelease() {
+		if (!grab) return;
+		grab = null;
+		try {
+			localStorage.setItem(POSITION_KEY, JSON.stringify(position));
+		} catch {
+			// Only a panel position; losing it is harmless.
+		}
+	}
+
+	function onResize() {
+		if (position) position = clamp(position.x, position.y);
+	}
 </script>
 
-<aside class="palette">
-	<h2>Chords in {getKey(metadata)}</h2>
+<svelte:window onresize={onResize} />
+
+<aside
+	class="palette"
+	bind:this={panel}
+	style:left={position ? `${position.x}px` : undefined}
+	style:top={position ? `${position.y}px` : undefined}
+	style:right={position ? 'auto' : undefined}
+>
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<header
+		class="handle"
+		title="Drag to move"
+		onpointerdown={onGrab}
+		onpointermove={onMove}
+		onpointerup={onRelease}
+		onpointercancel={onRelease}
+	>
+		<h2>Chords in {typesetChord(getKey(metadata))}</h2>
+		<span class="grip" aria-hidden="true">⠿</span>
+	</header>
 	<p class="hint">Drag onto a beat</p>
 	<ul>
 		{#each chords as chord, i (chord.id)}
@@ -70,30 +139,51 @@
 
 <style>
 	.palette {
-		position: sticky;
-		top: 0.75rem;
-		align-self: start;
+		position: fixed;
+		top: 8rem;
+		right: 1rem;
+		z-index: 10;
 		width: 12rem;
-		margin: 0.75rem 1rem 0 0;
 		padding: 0.6rem 0.75rem;
-		background: #f7f8fa;
-		border: 1px solid #ddd;
+		background: var(--surface);
+		border: 1px solid var(--border);
 		border-radius: 6px;
+		box-shadow: 0 2px 8px var(--shadow);
+	}
+
+	.handle {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.4rem;
+		margin: -0.6rem -0.75rem 0;
+		padding: 0.6rem 0.75rem 0;
+		cursor: move;
+		user-select: none;
+		touch-action: none;
+	}
+
+	.grip {
+		color: var(--text-ghost);
+		font-size: 0.9rem;
+		line-height: 1;
+	}
+
+	.handle:hover .grip {
+		color: var(--accent-soft);
 	}
 
 	h2 {
 		margin: 0;
 		font-size: 0.75rem;
 		font-weight: 600;
-		color: #555;
-		text-transform: uppercase;
-		letter-spacing: 0.03em;
+		color: var(--text-muted);
 	}
 
 	.hint {
 		margin: 0 0 0.5rem;
 		font-size: 0.75rem;
-		color: #999;
+		color: var(--text-faint);
 	}
 
 	ul {
@@ -114,8 +204,8 @@
 	.chip {
 		flex: 1 1 auto;
 		padding: 0.15rem 0.5rem;
-		background: white;
-		border: 1px solid #ccc;
+		background: var(--field-bg);
+		border: 1px solid var(--border-strong);
 		border-radius: 4px;
 		cursor: grab;
 		user-select: none;
@@ -123,7 +213,7 @@
 	}
 
 	.chip:hover {
-		border-color: #7aa7d9;
+		border-color: var(--accent-soft);
 	}
 
 	.chip:active {
@@ -134,9 +224,9 @@
 		flex: 0 0 auto;
 		font-size: 0.75rem;
 		padding: 0.1rem;
-		border: 1px solid #ccc;
+		border: 1px solid var(--border-strong);
 		border-radius: 4px;
-		background: white;
+		background: var(--field-bg);
 	}
 
 	@media print {

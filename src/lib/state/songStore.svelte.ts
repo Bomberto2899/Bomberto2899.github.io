@@ -2,7 +2,7 @@ import type { Bar, ChordEvent, Section, Song } from '../model/types';
 import { createId } from '../utils/id';
 import { assignBeatPositions } from '../beats/beatAssignment';
 import { getBeatsPerBar } from '../metadata/fieldRegistry';
-import type { DraggedChord } from '../editor/chordDrag';
+import type { DraggedChord } from '../editor/chordDrag.svelte';
 import { cloneBar, cloneSection, createBlankBar, createBlankSection, createBlankSong } from '../model/blankSong';
 
 let song = $state<Song>(createBlankSong());
@@ -37,8 +37,11 @@ export const songStore = {
 		// Preserve the original id so keyed #each blocks don't remount the component mid-edit.
 		found.section.bars[found.index] = { ...newBar, id: barId };
 	},
-	/** Appends a bar to the given section, or to the last section (creating one if there are none). */
-	addBar(sectionId?: string) {
+	/**
+	 * Appends a bar to the given section, or to the last section (creating one if there are none).
+	 * Returns the new bar's id.
+	 */
+	addBar(sectionId?: string): string | undefined {
 		let section = sectionId
 			? song.sections.find((s) => s.id === sectionId)
 			: song.sections[song.sections.length - 1];
@@ -47,7 +50,9 @@ export const songStore = {
 			song.sections.push(createBlankSection());
 			section = song.sections[song.sections.length - 1];
 		}
-		section.bars.push(createBlankBar());
+		const bar = createBlankBar();
+		section.bars.push(bar);
+		return bar.id;
 	},
 	/**
 	 * Adds a chord on a beat, inserted in document order before the first chord at or after that

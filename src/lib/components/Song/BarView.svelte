@@ -129,7 +129,7 @@
 	}
 
 	.bar-clickable:hover {
-		background: #f5f7fa;
+		background: var(--surface);
 	}
 
 	.bar-actions {
@@ -149,7 +149,7 @@
 	.bar-action {
 		border: none;
 		background: transparent;
-		color: #bbb;
+		color: var(--text-ghost);
 		font-size: 1rem;
 		line-height: 1;
 		cursor: pointer;
@@ -157,11 +157,11 @@
 	}
 
 	.bar-action:hover {
-		color: #1a4d8f;
+		color: var(--accent);
 	}
 
 	.delete-bar:hover {
-		color: #c0392b;
+		color: var(--danger);
 	}
 
 	.bar-editor {
@@ -173,7 +173,7 @@
 
 	.bar-number {
 		flex: 0 0 1.75rem;
-		color: #888;
+		color: var(--text-faint);
 		font-size: 0.8rem;
 		padding-top: 0.4rem;
 		text-align: right;
@@ -185,7 +185,7 @@
 		font-size: 0.85rem;
 		min-height: 8rem;
 		padding: 0.5rem;
-		border: 1px solid #7aa7d9;
+		border: 1px solid var(--accent-soft);
 		border-radius: 4px;
 		resize: vertical;
 	}

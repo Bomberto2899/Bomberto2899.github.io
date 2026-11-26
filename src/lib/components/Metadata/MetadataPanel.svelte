@@ -75,8 +75,8 @@
 		gap: 1rem;
 		align-items: flex-end;
 		padding: 0.75rem 1rem;
-		background: #f7f8fa;
-		border-bottom: 1px solid #ddd;
+		background: var(--surface);
+		border-bottom: 1px solid var(--border);
 	}
 
 	.field {
@@ -87,7 +87,7 @@
 	}
 
 	.label {
-		color: #555;
+		color: var(--text-muted);
 		font-size: 0.75rem;
 		text-transform: uppercase;
 		letter-spacing: 0.03em;
@@ -95,14 +95,16 @@
 
 	.toggle {
 		display: flex;
-		border: 1px solid #ccc;
+		border: 1px solid var(--border-strong);
 		border-radius: 4px;
 		overflow: hidden;
 	}
 
+	/* The buttons share out any extra width when the label above is wider than the toggle. */
 	.toggle button {
+		flex: 1 1 auto;
 		border: none;
-		background: white;
+		background: var(--field-bg);
 		padding: 0.3rem 0.6rem;
 		font-size: 0.85rem;
 		cursor: pointer;
@@ -117,7 +119,7 @@
 
 	.slider input {
 		width: 5rem;
-		accent-color: #1a4d8f;
+		accent-color: var(--accent-fill);
 	}
 
 	.slider-value {
@@ -126,7 +128,7 @@
 	}
 
 	.toggle button.active {
-		background: #1a4d8f;
-		color: white;
+		background: var(--accent-fill);
+		color: var(--on-accent);
 	}
 </style>

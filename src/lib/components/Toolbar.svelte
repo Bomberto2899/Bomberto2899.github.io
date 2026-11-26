@@ -70,7 +70,7 @@
 <style>
 	.toolbar {
 		padding: 0.5rem 1rem;
-		border-bottom: 1px solid #ddd;
+		border-bottom: 1px solid var(--border);
 	}
 
 	.actions {
@@ -82,27 +82,27 @@
 	button {
 		font-size: 0.85rem;
 		padding: 0.4rem 0.7rem;
-		border: 1px solid #ccc;
+		border: 1px solid var(--border-strong);
 		border-radius: 4px;
-		background: white;
+		background: var(--field-bg);
 		cursor: pointer;
 		white-space: nowrap;
 	}
 
 	button:hover {
-		background: #eef2f7;
+		background: var(--hover-bg);
 	}
 
 	button.active {
-		background: #1a4d8f;
-		border-color: #1a4d8f;
-		color: white;
+		background: var(--accent-fill);
+		border-color: var(--accent-fill);
+		color: var(--on-accent);
 	}
 
 	button.danger:hover {
-		background: #fdeaea;
-		border-color: #e2a1a1;
-		color: #8a1f1f;
+		background: var(--error-bg);
+		border-color: var(--error-border);
+		color: var(--error-text);
 	}
 
 	@media print {

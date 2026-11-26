@@ -3,13 +3,14 @@
 	import { getBeatsPerBar } from '../../metadata/fieldRegistry';
 	import { positionBar } from '../../beats/positionBar';
 	import ChordLabel from '../Chord/ChordLabel.svelte';
+	import { separateTokens } from '../../utils/separateTokens';
 	import {
 		isChordDrag,
 		isCopyDrop,
 		readChordDrag,
 		startChordDrag,
 		type DraggedChord
-	} from '../../editor/chordDrag';
+	} from '../../editor/chordDrag.svelte';
 
 	let {
 		bar,
@@ -82,13 +83,13 @@
 				style:width="{100 / beatsPerBar}%"
 			></div>
 		{/if}
-		<div class="chord-row">
+		<div class="chord-row" {@attach separateTokens()}>
 			{#each positioned.chords as positionedChord (positionedChord.item.id)}
 				{@const chord = positionedChord.item}
 				<div
 					class="token"
 					class:draggable={!!onChordDrop}
-					style:left={leftPercent(positionedChord.position)}
+					style:--beat-left={leftPercent(positionedChord.position)}
 					role="presentation"
 					draggable={!!onChordDrop}
 					ondragstart={(e) =>
@@ -98,9 +99,9 @@
 				</div>
 			{/each}
 		</div>
-		<div class="lyric-row">
+		<div class="lyric-row" {@attach separateTokens()}>
 			{#each positioned.lyrics as positionedLyric (positionedLyric.item.id)}
-				<div class="token" style:left={leftPercent(positionedLyric.position)}>
+				<div class="token" style:--beat-left={leftPercent(positionedLyric.position)}>
 					<span class="lyric">{positionedLyric.item.text}</span>
 				</div>
 			{/each}
@@ -119,7 +120,7 @@
 
 	.bar-number {
 		flex: 0 0 1.75rem;
-		color: #888;
+		color: var(--text-faint);
 		font-size: 0.8rem;
 		padding-top: 0.15rem;
 		text-align: right;
@@ -130,8 +131,8 @@
 		flex: 1 1 auto;
 		min-width: calc(2.4rem * var(--beats-per-bar));
 		min-height: 3.4rem;
-		border-left: 1px solid #999;
-		border-right: 1px solid #999;
+		border-left: 1px solid var(--bar-line);
+		border-right: 1px solid var(--bar-line);
 		padding: 0.15rem 0.35rem;
 	}
 
@@ -140,14 +141,14 @@
 		top: 0;
 		bottom: 0;
 		width: 1px;
-		background: #eee;
+		background: var(--gridline);
 	}
 
 	.drop-beat {
 		position: absolute;
 		top: 0;
 		bottom: 0;
-		background: rgba(26, 77, 143, 0.12);
+		background: var(--accent-tint);
 		pointer-events: none;
 	}
 
@@ -157,9 +158,11 @@
 		height: 1.4rem;
 	}
 
+	/* At its beat, or pushed right by separateTokens if the token before it is in the way. */
 	.token {
 		position: absolute;
 		top: 0;
+		left: max(var(--beat-left), var(--min-left, 0px));
 		white-space: nowrap;
 	}
 
@@ -168,6 +171,6 @@
 	}
 
 	.lyric {
-		color: #333;
+		color: var(--text);
 	}
 </style>

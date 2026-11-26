@@ -38,13 +38,8 @@
 </div>
 
 <style>
-	.layout {
-		display: flex;
-		justify-content: center;
-	}
-
+	/* The page fills the window; the chord palette floats on top of it. */
 	main {
-		flex: 0 1 60rem;
 		min-width: 0;
 	}
 
@@ -56,6 +51,6 @@
 		font-size: 1.1rem;
 		font-weight: 600;
 		margin: 0;
-		color: #333;
+		color: var(--text);
 	}
 </style>

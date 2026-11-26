@@ -6,9 +6,9 @@
 
 <style>
 	.error-banner {
-		background: #fdeaea;
-		color: #8a1f1f;
-		border: 1px solid #e2a1a1;
+		background: var(--error-bg);
+		color: var(--error-text);
+		border: 1px solid var(--error-border);
 		border-radius: 4px;
 		padding: 0.4rem 0.6rem;
 		font-size: 0.85rem;

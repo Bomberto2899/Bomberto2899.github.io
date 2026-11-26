@@ -24,13 +24,13 @@
 		margin: 0;
 		font-size: 1.4rem;
 		font-weight: 700;
-		color: #1a1a1a;
+		color: var(--text);
 	}
 
 	.author {
 		margin: 0.15rem 0 0;
 		font-size: 0.9rem;
-		color: #666;
+		color: var(--text-muted);
 		font-style: italic;
 	}
 </style>

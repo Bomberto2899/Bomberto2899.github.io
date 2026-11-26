@@ -62,7 +62,7 @@
 
 	.name {
 		font-size: 0.75rem;
-		color: #444;
+		color: var(--text-muted);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -70,7 +70,7 @@
 	}
 
 	.bar-count {
-		color: #888;
+		color: var(--text-faint);
 		font-variant-numeric: tabular-nums;
 	}
 

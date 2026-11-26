@@ -8,11 +8,30 @@ export type DraggedChord = Pick<ChordEvent, 'text' | 'romanNumerals'> & { source
 
 const CHORD_DRAG_TYPE = 'application/x-leadsheet-chord';
 
+let dragging = $state(false);
+
+/** Whether a chord is being dragged right now, so drop targets that only exist meanwhile can show. */
+export const chordDragActive = {
+	get current() {
+		return dragging;
+	}
+};
+
+function endChordDrag() {
+	dragging = false;
+	window.removeEventListener('dragend', endChordDrag, true);
+	window.removeEventListener('drop', endChordDrag, true);
+}
+
 export function startChordDrag(event: DragEvent, chord: DraggedChord) {
 	if (!event.dataTransfer) return;
 	event.dataTransfer.setData(CHORD_DRAG_TYPE, JSON.stringify(chord));
 	event.dataTransfer.setData('text/plain', chord.text);
 	event.dataTransfer.effectAllowed = chord.sourceId ? 'copyMove' : 'copy';
+	dragging = true;
+	// A chord moved out of a bar leaves the page before its dragend fires, so a drop ends it too.
+	window.addEventListener('dragend', endChordDrag, true);
+	window.addEventListener('drop', endChordDrag, true);
 }
 
 /** True while a chord is being dragged over (data itself is only readable on drop). */
