@@ -1,6 +1,7 @@
 /*
  * Every colour in the app is one of these. The light set is the default (and what prints);
- * on screen, the dark set takes over when the browser or system asks for dark.
+ * on screen, the dark set takes over when <html data-theme="dark">, which App sets from the
+ * Theme option (Light, Dark, or System following the browser/system).
  */
 :root {
 	color-scheme: light;
@@ -40,8 +41,8 @@
 	--degree-7: #d97706;
 }
 
-@media screen and (prefers-color-scheme: dark) {
-	:root {
+@media screen {
+	:root[data-theme='dark'] {
 		color-scheme: dark;
 
 		--bg: #16181d;

@@ -16,6 +16,19 @@
 		autosave($state.snapshot(songStore.song));
 	});
 
+	// The Theme option picks the colour set; "system" follows the browser/system, live.
+	$effect(() => {
+		const theme = viewOptions.get('theme');
+		const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+		const apply = () => {
+			const dark = theme === 'dark' || (theme === 'system' && systemDark.matches);
+			document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+		};
+		apply();
+		systemDark.addEventListener('change', apply);
+		return () => systemDark.removeEventListener('change', apply);
+	});
+
 	// The debounced autosave above can otherwise lose an edit made just before a reload/close.
 	function flushAutosave() {
 		autosaveNow(songStore.song);

@@ -8,6 +8,11 @@
 	import { notationMode } from '../../state/notationMode.svelte';
 	import { startChordDrag } from '../../editor/chordDrag.svelte';
 	import ChordLabel from './ChordLabel.svelte';
+	import { viewOptions } from '../../state/viewOptions.svelte';
+	import { genie } from '../../utils/genie';
+
+	/** Where the palette goes when minimised: the Chords button in the toolbar. */
+	const PALETTE_DOCK = '[data-palette-dock]';
 
 	let { metadata }: { metadata: Metadata } = $props();
 
@@ -65,7 +70,8 @@
 	}
 
 	function onGrab(event: PointerEvent) {
-		if (event.button !== 0) return;
+		// Buttons in the header (minimise) are clicked, not dragged.
+		if (event.button !== 0 || (event.target as Element).closest('button')) return;
 		const rect = panel.getBoundingClientRect();
 		grab = { dx: event.clientX - rect.left, dy: event.clientY - rect.top };
 		(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
@@ -100,6 +106,7 @@
 	style:left={position ? `${position.x}px` : undefined}
 	style:top={position ? `${position.y}px` : undefined}
 	style:right={position ? 'auto' : undefined}
+	transition:genie|global={{ target: PALETTE_DOCK }}
 >
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<header
@@ -112,6 +119,12 @@
 	>
 		<h2>Chords in {typesetChord(getKey(metadata))}</h2>
 		<span class="grip" aria-hidden="true">⠿</span>
+		<button
+			class="minimise"
+			title="Minimise to the toolbar"
+			aria-label="Minimise chord palette"
+			onclick={() => viewOptions.set('showChordPalette', false)}
+		></button>
 	</header>
 	<p class="hint">Drag onto a beat</p>
 	<ul>
@@ -164,9 +177,32 @@
 	}
 
 	.grip {
+		margin-left: auto;
 		color: var(--text-ghost);
 		font-size: 0.9rem;
 		line-height: 1;
+	}
+
+	/* A macOS-style yellow minimise light that shows its "–" on hover. */
+	.minimise {
+		flex: 0 0 auto;
+		width: 0.8rem;
+		height: 0.8rem;
+		padding: 0;
+		border: 1px solid #d9a420;
+		border-radius: 50%;
+		background: #febc2e;
+		cursor: pointer;
+		position: relative;
+	}
+
+	.minimise:hover::after {
+		content: '';
+		position: absolute;
+		inset: 50% 0.15rem auto;
+		height: 1.5px;
+		margin-top: -0.75px;
+		background: #8a5a00;
 	}
 
 	.handle:hover .grip {

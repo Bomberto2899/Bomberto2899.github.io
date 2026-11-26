@@ -36,7 +36,11 @@
 </div>
 
 <style>
+	/* As wide as a full line of bars, centred; headers and buttons stay aligned with the bars. */
 	.bars {
+		width: fit-content;
+		max-width: 100%;
+		margin: 0 auto;
 		padding: 0.5rem 1rem 2rem;
 	}
 

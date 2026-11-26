@@ -66,7 +66,7 @@
 					slash bass by its own degree.
 				</li>
 				<li>
-					The Chord palette lists the key's chords; drag its header to move it. Pick a colour tone in its dropdown,
+					The Chord palette lists the key's chords; drag its header to move it, or click its yellow button to minimise it into the ♪ Chords button in the toolbar. Pick a colour tone in its dropdown,
 					then drag the chord onto a beat of a bar. It's written in the notation you're viewing.
 				</li>
 				<li>

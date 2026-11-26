@@ -39,19 +39,19 @@
 	{#each VIEW_OPTIONS as option (option.name)}
 		<div class="field">
 			<span class="label">{option.label}</span>
-			{#if option.kind === 'toggle'}
+			{#if option.kind === 'buttons'}
 				<div class="toggle">
-					{#each [true, false] as value (value)}
+					{#each option.choices as choice (choice.value)}
 						<button
-							class:active={viewOptions.get(option.name) === value}
-							onclick={() => viewOptions.set(option.name, value)}
+							class:active={viewOptions.get(option.name) === choice.value}
+							onclick={() => viewOptions.set(option.name, choice.value)}
 						>
-							{value ? 'On' : 'Off'}
+							{choice.label}
 						</button>
 					{/each}
 				</div>
 			{:else}
-				{@const index = option.choices.indexOf(viewOptions.get(option.name) as number)}
+				{@const index = option.choices.findIndex((c) => c.value === viewOptions.get(option.name))}
 				<label class="slider">
 					<input
 						type="range"
@@ -59,9 +59,9 @@
 						max={option.choices.length - 1}
 						step="1"
 						value={index}
-						oninput={(e) => viewOptions.set(option.name, option.choices[e.currentTarget.valueAsNumber])}
+						oninput={(e) => viewOptions.set(option.name, option.choices[e.currentTarget.valueAsNumber].value)}
 					/>
-					<span class="slider-value">{option.choices[index]}</span>
+					<span class="slider-value">{option.choices[index].label}</span>
 				</label>
 			{/if}
 		</div>

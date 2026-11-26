@@ -5,6 +5,7 @@
 	import { parseUploadedFile } from '../persistence/upload';
 	import ErrorBanner from './Common/ErrorBanner.svelte';
 	import HelpPanel from './HelpPanel.svelte';
+	import { viewOptions } from '../state/viewOptions.svelte';
 
 	let fileInput = $state<HTMLInputElement | undefined>(undefined);
 	let uploadError = $state<string | null>(null);
@@ -48,6 +49,15 @@
 		<button onclick={triggerUpload}>Upload leadsheet…</button>
 		<button onclick={() => downloadSong(songStore.song)}>Download leadsheet</button>
 		<button class="danger" onclick={clearSong}>Clear</button>
+		<!-- The chord palette minimises into this button and opens back out of it. -->
+		<button
+			data-palette-dock
+			class:active={viewOptions.get('showChordPalette')}
+			aria-pressed={viewOptions.get('showChordPalette')}
+			onclick={() => viewOptions.set('showChordPalette', !viewOptions.get('showChordPalette'))}
+		>
+			♪ Chords
+		</button>
 		<button class:active={helpOpen} onclick={() => (helpOpen = !helpOpen)} aria-expanded={helpOpen}>
 			Help
 		</button>
