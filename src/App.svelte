@@ -5,12 +5,15 @@
 	import { autosave, autosaveNow, restoreAutosaved } from './lib/persistence/localStorageAutosave';
 	import Toolbar from './lib/components/Toolbar.svelte';
 	import SongView from './lib/components/Song/SongView.svelte';
+	import ChordPalette from './lib/components/Chord/ChordPalette.svelte';
+	import { viewOptions } from './lib/state/viewOptions.svelte';
 
 	const restored = restoreAutosaved();
 	songStore.load(restored ?? parseSong(exampleXml));
 
 	$effect(() => {
-		autosave(songStore.song);
+		// Snapshotting reads the whole song, so the effect re-runs on any nested edit, not just a reload.
+		autosave($state.snapshot(songStore.song));
 	});
 
 	// The debounced autosave above can otherwise lose an edit made just before a reload/close.
@@ -21,18 +24,28 @@
 
 <svelte:window onbeforeunload={flushAutosave} />
 
-<main>
-	<header>
-		<h1>Leadsheet</h1>
-	</header>
-	<Toolbar />
-	<SongView />
-</main>
+<div class="layout">
+	<main>
+		<header>
+			<h1>Leadsheet</h1>
+		</header>
+		<Toolbar />
+		<SongView />
+	</main>
+	{#if viewOptions.get('showChordPalette')}
+		<ChordPalette metadata={songStore.song.metadata} />
+	{/if}
+</div>
 
 <style>
+	.layout {
+		display: flex;
+		justify-content: center;
+	}
+
 	main {
-		max-width: 60rem;
-		margin: 0 auto;
+		flex: 0 1 60rem;
+		min-width: 0;
 	}
 
 	header {

@@ -3,6 +3,7 @@
 	import type { Metadata, Section } from '../../model/types';
 	import { songStore } from '../../state/songStore.svelte';
 	import BarView from './BarView.svelte';
+	import { viewOptions } from '../../state/viewOptions.svelte';
 
 	let {
 		section,
@@ -99,9 +100,11 @@
 	</div>
 
 	<div class="section-body">
-		{#each section.bars as bar, i (bar.id)}
-			<BarView {bar} barNumber={firstBarNumber + i} {metadata} />
-		{/each}
+		<div class="bar-grid" style:--bars-per-line={viewOptions.get('barsPerLine')}>
+			{#each section.bars as bar, i (bar.id)}
+				<BarView {bar} barNumber={firstBarNumber + i} {metadata} />
+			{/each}
+		</div>
 
 		<button class="add-bar" onclick={() => songStore.addBar(section.id)}>+ Add bar</button>
 	</div>
@@ -186,6 +189,12 @@
 		opacity: 1;
 	}
 
+	.bar-grid {
+		display: grid;
+		grid-template-columns: repeat(var(--bars-per-line), minmax(0, 1fr));
+		column-gap: 0.5rem;
+	}
+
 	.collapsed .section-body {
 		display: none;
 	}
@@ -206,7 +215,13 @@
 
 	@media print {
 		/* A printed leadsheet always shows every bar, even from minimised sections. */
-		.collapsed .section-body {
+		.bar-grid {
+		display: grid;
+		grid-template-columns: repeat(var(--bars-per-line), minmax(0, 1fr));
+		column-gap: 0.5rem;
+	}
+
+	.collapsed .section-body {
 			display: block;
 		}
 

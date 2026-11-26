@@ -3,7 +3,7 @@
 	import { metadataFieldRegistry } from '../../metadata/fieldRegistry';
 	import { songStore } from '../../state/songStore.svelte';
 	import { notationMode } from '../../state/notationMode.svelte';
-	import { VIEW_FLAGS, viewOptions } from '../../state/viewOptions.svelte';
+	import { VIEW_OPTIONS, viewOptions } from '../../state/viewOptions.svelte';
 	import MetadataFieldInput from './MetadataFieldInput.svelte';
 
 	let { metadata }: { metadata: Metadata } = $props();
@@ -36,17 +36,34 @@
 		</div>
 	</div>
 
-	{#each VIEW_FLAGS as { flag, label } (flag)}
+	{#each VIEW_OPTIONS as option (option.name)}
 		<div class="field">
-			<span class="label">{label}</span>
-			<div class="toggle">
-				<button class:active={viewOptions.get(flag)} onclick={() => viewOptions.set(flag, true)}>
-					On
-				</button>
-				<button class:active={!viewOptions.get(flag)} onclick={() => viewOptions.set(flag, false)}>
-					Off
-				</button>
-			</div>
+			<span class="label">{option.label}</span>
+			{#if option.kind === 'toggle'}
+				<div class="toggle">
+					{#each [true, false] as value (value)}
+						<button
+							class:active={viewOptions.get(option.name) === value}
+							onclick={() => viewOptions.set(option.name, value)}
+						>
+							{value ? 'On' : 'Off'}
+						</button>
+					{/each}
+				</div>
+			{:else}
+				{@const index = option.choices.indexOf(viewOptions.get(option.name) as number)}
+				<label class="slider">
+					<input
+						type="range"
+						min="0"
+						max={option.choices.length - 1}
+						step="1"
+						value={index}
+						oninput={(e) => viewOptions.set(option.name, option.choices[e.currentTarget.valueAsNumber])}
+					/>
+					<span class="slider-value">{option.choices[index]}</span>
+				</label>
+			{/if}
 		</div>
 	{/each}
 </div>
@@ -89,6 +106,23 @@
 		padding: 0.3rem 0.6rem;
 		font-size: 0.85rem;
 		cursor: pointer;
+	}
+
+	.slider {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		height: 1.9rem;
+	}
+
+	.slider input {
+		width: 5rem;
+		accent-color: #1a4d8f;
+	}
+
+	.slider-value {
+		min-width: 1ch;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.toggle button.active {

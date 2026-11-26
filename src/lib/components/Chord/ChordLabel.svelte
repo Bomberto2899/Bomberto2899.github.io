@@ -6,7 +6,7 @@
 	import { viewOptions } from '../../state/viewOptions.svelte';
 
 	/** One colour per scale degree, I to VII. Arbitrary, just distinct and readable on white. */
-	const DEGREE_COLOURS = ['#1a4d8f', '#2a9d8f', '#8e44ad', '#2e7d32', '#c0392b', '#d35400', '#a07800'];
+	const DEGREE_COLOURS = ['#1a4d8f', '#138a8a', '#8e44ad', '#2e7d32', '#c62828', '#ad1457', '#d97706'];
 
 	interface Part {
 		text: string;

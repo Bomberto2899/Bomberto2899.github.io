@@ -66,6 +66,14 @@
 					slash bass by its own degree.
 				</li>
 				<li>
+					The Chord palette on the right lists the key's chords. Pick a colour tone in its dropdown,
+					then drag the chord onto a beat of a bar. It's written in the notation you're viewing.
+				</li>
+				<li>
+					Chords already in a bar can be dragged to another beat or bar. Hold <kbd>Ctrl</kbd> while
+					dropping to copy instead of move. A plain click still opens the bar's XML.
+				</li>
+				<li>
 					Chords and lyrics without a <code>beat</code> keep their written order: one written after
 					<code>beat="2"</code> goes after beat 2.
 				</li>

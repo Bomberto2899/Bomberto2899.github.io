@@ -1,37 +1,73 @@
-/** On/off view preferences, remembered in localStorage. Add one here and it gets a toggle in the panel. */
-const FLAGS = {
-	showFormGraph: { label: 'Form graph', storageKey: 'leadsheet-tool:show-form-graph', default: false },
-	colourDegrees: { label: 'Degree colours', storageKey: 'leadsheet-tool:colour-degrees', default: true }
+/** View preferences, remembered in localStorage. Add one here and the panel shows a control for it. */
+
+interface ToggleOption {
+	kind: 'toggle';
+	label: string;
+	storageKey: string;
+	default: boolean;
+}
+
+interface SliderOption {
+	kind: 'slider';
+	label: string;
+	storageKey: string;
+	choices: number[];
+	default: number;
+}
+
+const toggle = (label: string, key: string, defaultValue: boolean): ToggleOption => ({
+	kind: 'toggle',
+	label,
+	storageKey: `leadsheet-tool:${key}`,
+	default: defaultValue
+});
+
+const slider = (label: string, key: string, choices: number[], defaultValue: number): SliderOption => ({
+	kind: 'slider',
+	label,
+	storageKey: `leadsheet-tool:${key}`,
+	choices,
+	default: defaultValue
+});
+
+const OPTIONS = {
+	showFormGraph: toggle('Form graph', 'show-form-graph', false),
+	colourDegrees: toggle('Degree colours', 'colour-degrees', true),
+	showChordPalette: toggle('Chord palette', 'show-chord-palette', true),
+	barsPerLine: slider('Bars per line', 'bars-per-line', [1, 2, 4], 2)
 };
 
-export type ViewFlag = keyof typeof FLAGS;
+export type ViewOption = keyof typeof OPTIONS;
+type ValueOf<K extends ViewOption> = (typeof OPTIONS)[K]['default'];
 
-function readStoredFlag(flag: ViewFlag): boolean {
+function isValid(option: ToggleOption | SliderOption, value: unknown): boolean {
+	return option.kind === 'toggle' ? typeof value === 'boolean' : option.choices.includes(value as number);
+}
+
+function readStored(name: ViewOption): boolean | number {
+	const option = OPTIONS[name];
 	try {
-		const stored = localStorage.getItem(FLAGS[flag].storageKey);
-		return stored === null ? FLAGS[flag].default : stored === 'true';
+		const stored = JSON.parse(localStorage.getItem(option.storageKey) ?? 'null');
+		return isValid(option, stored) ? stored : option.default;
 	} catch {
-		return FLAGS[flag].default;
+		return option.default;
 	}
 }
 
-const values = $state(
-	Object.fromEntries(Object.keys(FLAGS).map((flag) => [flag, readStoredFlag(flag as ViewFlag)])) as Record<
-		ViewFlag,
-		boolean
-	>
-);
+const names = Object.keys(OPTIONS) as ViewOption[];
+const values = $state(Object.fromEntries(names.map((name) => [name, readStored(name)])));
 
-export const VIEW_FLAGS = (Object.keys(FLAGS) as ViewFlag[]).map((flag) => ({ flag, label: FLAGS[flag].label }));
+/** Every option with its control description, for the panel. */
+export const VIEW_OPTIONS = names.map((name) => ({ name, ...OPTIONS[name] }));
 
 export const viewOptions = {
-	get(flag: ViewFlag): boolean {
-		return values[flag];
+	get<K extends ViewOption>(name: K): ValueOf<K> {
+		return values[name] as ValueOf<K>;
 	},
-	set(flag: ViewFlag, value: boolean) {
-		values[flag] = value;
+	set<K extends ViewOption>(name: K, value: ValueOf<K>) {
+		values[name] = value;
 		try {
-			localStorage.setItem(FLAGS[flag].storageKey, String(value));
+			localStorage.setItem(OPTIONS[name].storageKey, JSON.stringify(value));
 		} catch {
 			// A view preference; losing it is harmless.
 		}

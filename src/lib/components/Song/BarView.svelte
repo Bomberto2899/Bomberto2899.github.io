@@ -79,7 +79,7 @@
 	}
 </script>
 
-<div class="bar-view">
+<div class="bar-view" class:editing={mode === 'edit'}>
 	{#if mode === 'view'}
 		<div
 			class="bar-clickable"
@@ -88,7 +88,12 @@
 			onclick={enterEditMode}
 			onkeydown={(e) => e.key === 'Enter' && enterEditMode()}
 		>
-			<BarRenderer {bar} {barNumber} {metadata} />
+			<BarRenderer
+				{bar}
+				{barNumber}
+				{metadata}
+				onChordDrop={(chord, beat, copy) => songStore.dropChord(chord, bar.id, beat, copy)}
+			/>
 			<div class="bar-actions">
 				<button class="bar-action" onclick={duplicateBar} title="Duplicate this bar">⧉</button>
 				<button class="bar-action delete-bar" onclick={deleteBar} title="Delete this bar">&times;</button>
@@ -112,6 +117,11 @@
 </div>
 
 <style>
+	/* The XML editor needs room, so a bar being edited takes the whole line. */
+	.bar-view.editing {
+		grid-column: 1 / -1;
+	}
+
 	.bar-clickable {
 		position: relative;
 		cursor: pointer;
@@ -127,6 +137,13 @@
 		top: 0;
 		right: 0;
 		display: flex;
+		opacity: 0;
+	}
+
+	/* Hidden until hovered so they don't cover a chord on the last beat of a narrow bar. */
+	.bar-clickable:hover .bar-actions,
+	.bar-actions:focus-within {
+		opacity: 1;
 	}
 
 	.bar-action {

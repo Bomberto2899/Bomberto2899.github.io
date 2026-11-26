@@ -1,4 +1,8 @@
-import type { Bar, Section, Song } from '../model/types';
+import type { Bar, ChordEvent, Section, Song } from '../model/types';
+import { createId } from '../utils/id';
+import { assignBeatPositions } from '../beats/beatAssignment';
+import { getBeatsPerBar } from '../metadata/fieldRegistry';
+import type { DraggedChord } from '../editor/chordDrag';
 import { cloneBar, cloneSection, createBlankBar, createBlankSection, createBlankSong } from '../model/blankSong';
 
 let song = $state<Song>(createBlankSong());
@@ -44,6 +48,28 @@ export const songStore = {
 			section = song.sections[song.sections.length - 1];
 		}
 		section.bars.push(createBlankBar());
+	},
+	/**
+	 * Adds a chord on a beat, inserted in document order before the first chord at or after that
+	 * beat, so unmarked chords around it keep their places.
+	 */
+	addChord(barId: string, chord: Omit<ChordEvent, 'id'> & { beat: number }) {
+		const found = findBar(barId);
+		if (!found) return;
+		const chords = found.section.bars[found.index].chords;
+		const positions = assignBeatPositions(chords, getBeatsPerBar(song.metadata));
+		const next = positions.find((p) => p.position >= chord.beat);
+		const index = next ? chords.indexOf(next.item) : chords.length;
+		chords.splice(index, 0, { ...chord, id: createId() });
+	},
+	/** Puts a dragged chord on a beat: moved from its bar unless `copy`, or added fresh from the palette. */
+	dropChord(dragged: DraggedChord, barId: string, beat: number, copy: boolean) {
+		const { sourceId, ...chord } = dragged;
+		if (sourceId && !copy) {
+			const source = song.sections.flatMap((s) => s.bars).find((b) => b.chords.some((c) => c.id === sourceId));
+			source?.chords.splice(source.chords.findIndex((c) => c.id === sourceId), 1);
+		}
+		this.addChord(barId, { ...chord, beat });
 	},
 	/** Inserts a copy of the bar right after it. */
 	duplicateBar(barId: string) {
