@@ -103,3 +103,7 @@ textarea {
 	background-color: var(--field-bg);
 	color: var(--text);
 }
+
+@page {
+	margin: 1.5cm;
+}

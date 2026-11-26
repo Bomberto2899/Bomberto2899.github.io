@@ -2,6 +2,7 @@
 	import { songStore } from '../state/songStore.svelte';
 	import { createBlankSong } from '../model/blankSong';
 	import { downloadSong } from '../persistence/download';
+	import { exportPdf } from '../persistence/exportPdf';
 	import { parseUploadedFile } from '../persistence/upload';
 	import ErrorBanner from './Common/ErrorBanner.svelte';
 	import HelpPanel from './HelpPanel.svelte';
@@ -49,6 +50,7 @@
 		<button onclick={() => songStore.addBar()}>+ Add bar</button>
 		<button onclick={triggerUpload}>Upload leadsheet…</button>
 		<button onclick={() => downloadSong(songStore.song)}>Download leadsheet</button>
+		<button onclick={() => exportPdf(songStore.song)}>Export PDF…</button>
 		<button class="danger" onclick={clearSong}>Clear</button>
 		<!-- The chord palette minimises into this button and opens back out of it. -->
 		<button

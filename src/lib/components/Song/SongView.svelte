@@ -19,11 +19,14 @@
 	});
 </script>
 
-<SongHeader metadata={song.metadata} />
-{#if viewOptions.get('showFormGraph')}
-	<FormGraph sections={song.sections} />
-{/if}
-<MetadataPanel metadata={song.metadata} />
+<!-- Everything above the bars stays on screen; an exported PDF holds only the music. -->
+<div class="above-music">
+	<SongHeader metadata={song.metadata} />
+	{#if viewOptions.get('showFormGraph')}
+		<FormGraph sections={song.sections} />
+	{/if}
+	<MetadataPanel metadata={song.metadata} />
+</div>
 
 <div class="bars">
 	{#each song.sections as section, i (section.id)}
@@ -42,6 +45,16 @@
 		max-width: 100%;
 		margin: 0 auto;
 		padding: 0.5rem 1rem 2rem;
+	}
+
+	@media print {
+		.above-music {
+			display: none;
+		}
+
+		.bars {
+			padding: 0;
+		}
 	}
 
 	.empty {

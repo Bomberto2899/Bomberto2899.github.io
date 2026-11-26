@@ -60,6 +60,12 @@
 		padding: 0.75rem 1rem 0;
 	}
 
+	@media print {
+		header {
+			display: none;
+		}
+	}
+
 	h1 {
 		font-size: 1.1rem;
 		font-weight: 600;
