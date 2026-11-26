@@ -40,6 +40,15 @@ export const QUALITY_NOTATION: Record<ChordQuality, QualityNotation> = {
 	aug: { literal: 'aug', roman: 'aug', minor: false }
 };
 
+/** Semitones above the root that each quality sounds before any extension is applied. */
+export const QUALITY_INTERVALS: Record<ChordQuality, number[]> = {
+	major: [0, 4, 7],
+	minor: [0, 3, 7],
+	dim: [0, 3, 6],
+	'half-dim': [0, 3, 6, 10],
+	aug: [0, 4, 8]
+};
+
 /**
  * Quality markers accepted right after the root (literal) or numeral (roman), longest first.
  * `+` and `-` mean major and minor. `maj` is not a quality marker: it stays in the extension

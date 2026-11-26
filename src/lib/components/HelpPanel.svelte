@@ -78,6 +78,9 @@
 					there to add a new bar with the chord on that beat.
 				</li>
 				<li>
+					Drag a section by the ⠿ grip left of its name to move it before or after another section.
+				</li>
+				<li>
 					Chords and lyrics without a <code>beat</code> keep their written order: one written after
 					<code>beat="2"</code> goes after beat 2.
 				</li>
@@ -103,6 +106,14 @@
 					<dd>{description}</dd>
 				{/each}
 			</dl>
+
+			<h3>Playback</h3>
+			<p>
+				<kbd>Space</kbd> (outside the editor) or ▶ Play plays the sheet with piano, bass and drums.
+				Swing plays offbeat eighths long-short and walks the bass; Straight plays them evenly.
+				Changes to the sheet, tempo or style apply while it plays. Playback starts at the ▼ cursor:
+				drag it to any beat of any bar. Dropping it while playing jumps there.
+			</p>
 		</div>
 	</div>
 </div>

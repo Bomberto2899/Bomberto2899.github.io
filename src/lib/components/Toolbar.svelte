@@ -5,6 +5,7 @@
 	import { parseUploadedFile } from '../persistence/upload';
 	import ErrorBanner from './Common/ErrorBanner.svelte';
 	import HelpPanel from './HelpPanel.svelte';
+	import PlaybackBar from './PlaybackBar.svelte';
 	import { viewOptions } from '../state/viewOptions.svelte';
 
 	let fileInput = $state<HTMLInputElement | undefined>(undefined);
@@ -68,6 +69,7 @@
 			hidden
 			onchange={onFileSelected}
 		/>
+		<PlaybackBar />
 	</div>
 	{#if helpOpen}
 		<HelpPanel onClose={() => (helpOpen = false)} />
@@ -86,10 +88,11 @@
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: center;
 		gap: 0.5rem;
 	}
 
-	button {
+	.actions :global(button) {
 		font-size: 0.85rem;
 		padding: 0.4rem 0.7rem;
 		border: 1px solid var(--border-strong);
@@ -99,11 +102,11 @@
 		white-space: nowrap;
 	}
 
-	button:hover {
+	.actions :global(button:hover) {
 		background: var(--hover-bg);
 	}
 
-	button.active {
+	.actions :global(button.active) {
 		background: var(--accent-fill);
 		border-color: var(--accent-fill);
 		color: var(--on-accent);

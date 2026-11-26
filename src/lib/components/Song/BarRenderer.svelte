@@ -3,7 +3,12 @@
 	import { getBeatsPerBar } from '../../metadata/fieldRegistry';
 	import { positionBar } from '../../beats/positionBar';
 	import ChordLabel from '../Chord/ChordLabel.svelte';
-	import { separateTokens } from '../../utils/separateTokens';
+	import { player } from '../../playback/player.svelte';
+	import { playbackCursor } from '../../playback/cursor.svelte';
+	import { songStore } from '../../state/songStore.svelte';
+	import PlayCursor from './PlayCursor.svelte';
+	import { placeTokens } from '../../utils/placeTokens';
+	import { beatSlots } from '../../beats/beatSlots';
 	import {
 		isChordDrag,
 		isCopyDrop,
@@ -56,12 +61,27 @@
 		onChordDrop!(chord, beatUnderPointer(event), isCopyDrop(event));
 	}
 
+	let playing = $derived(player.currentBarId === bar.id);
+	/** The playback cursor's beat when it's in this bar. */
+	let cursorBeat = $derived.by(() => {
+		const cursor = playbackCursor.resolve(songStore.song);
+		return cursor?.barId === bar.id ? cursor.beat : null;
+	});
+	let barElement = $state<HTMLElement | undefined>(undefined);
+
+	$effect(() => {
+		if (playing) barElement?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+	});
+
+	let chordSlots = $derived(beatSlots(positioned.chords.map((c) => c.position), beatsPerBar));
+	let lyricSlots = $derived(beatSlots(positioned.lyrics.map((l) => l.position), beatsPerBar));
+
 	function leftPercent(position: number): string {
 		return `${((position - 1) / beatsPerBar) * 100}%`;
 	}
 </script>
 
-<div class="bar" style:--beats-per-bar={beatsPerBar}>
+<div class="bar" class:playing bind:this={barElement} style:--beats-per-bar={beatsPerBar}>
 	<div class="bar-number">{barNumber}</div>
 	<div
 		class="bar-track"
@@ -72,10 +92,15 @@
 			if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null)) dropBeat = null;
 		}}
 		ondrop={onDrop}
+		data-cursor-bar={bar.id}
+		data-cursor-beats={beatsPerBar}
 	>
 		{#each Array(beatsPerBar + 1) as _, i}
 			<div class="gridline" style:left="{(i / beatsPerBar) * 100}%"></div>
 		{/each}
+		{#if cursorBeat !== null}
+			<PlayCursor left={leftPercent(cursorBeat)} />
+		{/if}
 		{#if dropBeat !== null}
 			<div
 				class="drop-beat"
@@ -83,13 +108,14 @@
 				style:width="{100 / beatsPerBar}%"
 			></div>
 		{/if}
-		<div class="chord-row" {@attach separateTokens()}>
-			{#each positioned.chords as positionedChord (positionedChord.item.id)}
+		<div class="chord-row" {@attach placeTokens({ align: 'center' })}>
+			{#each positioned.chords as positionedChord, i (positionedChord.item.id)}
 				{@const chord = positionedChord.item}
 				<div
 					class="token"
 					class:draggable={!!onChordDrop}
-					style:--beat-left={leftPercent(positionedChord.position)}
+					style:--slot-start={chordSlots[i].start}
+					style:--slot-end={chordSlots[i].end}
 					role="presentation"
 					draggable={!!onChordDrop}
 					ondragstart={(e) =>
@@ -99,9 +125,9 @@
 				</div>
 			{/each}
 		</div>
-		<div class="lyric-row" {@attach separateTokens()}>
-			{#each positioned.lyrics as positionedLyric (positionedLyric.item.id)}
-				<div class="token" style:--beat-left={leftPercent(positionedLyric.position)}>
+		<div class="lyric-row" {@attach placeTokens({ align: 'start' })}>
+			{#each positioned.lyrics as positionedLyric, i (positionedLyric.item.id)}
+				<div class="token" style:--slot-start={lyricSlots[i].start} style:--slot-end={lyricSlots[i].end}>
 					<span class="lyric">{positionedLyric.item.text}</span>
 				</div>
 			{/each}
@@ -133,7 +159,13 @@
 		min-height: 3.4rem;
 		border-left: 1px solid var(--bar-line);
 		border-right: 1px solid var(--bar-line);
-		padding: 0.15rem 0.35rem;
+		/* No side padding: the chord and lyric rows span exactly the beats the gridlines mark. */
+		padding: 0.15rem 0;
+	}
+
+	.bar.playing .bar-track {
+		background: var(--accent-tint);
+		box-shadow: inset 0 -2px 0 var(--accent);
 	}
 
 	.gridline {
@@ -158,11 +190,11 @@
 		height: 1.4rem;
 	}
 
-	/* At its beat, or pushed right by separateTokens if the token before it is in the way. */
+	/* Placed in its beat slot by placeTokens; until then, at the slot's start. */
 	.token {
 		position: absolute;
 		top: 0;
-		left: max(var(--beat-left), var(--min-left, 0px));
+		left: calc(var(--slot-start) * 100%);
 		white-space: nowrap;
 	}
 

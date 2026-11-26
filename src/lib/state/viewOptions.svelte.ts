@@ -1,3 +1,5 @@
+import { STYLES, type StyleName } from '../playback/styles';
+
 /** View preferences, remembered in localStorage. Add one here and the panel shows a control for it. */
 
 /** One value an option can take, with the text its control shows for it. */
@@ -43,10 +45,16 @@ const slider = (label: string, key: string, values: number[], defaultValue: numb
 	default: defaultValue
 });
 
+/** Options shown by their own control elsewhere rather than in the panel. */
+const elsewhere = <T>(option: Option<T>): Option<T> => ({ ...option, inPanel: false });
+
+const range = (from: number, to: number, step: number) =>
+	Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
+
 const OPTIONS = {
 	showFormGraph: toggle('Form graph', 'show-form-graph', false),
 	colourDegrees: toggle('Degree colours', 'colour-degrees', true),
-	showChordPalette: { ...toggle('Chord palette', 'show-chord-palette', true), inPanel: false },
+	showChordPalette: elsewhere(toggle('Chord palette', 'show-chord-palette', true)),
 	barsPerLine: slider('Bars per line', 'bars-per-line', [1, 2, 4], 2),
 	theme: buttons(
 		'Theme',
@@ -57,7 +65,19 @@ const OPTIONS = {
 			{ value: 'system', label: 'System' }
 		],
 		'system'
-	)
+	),
+	playStyle: elsewhere(
+		buttons(
+			'Style',
+			'play-style',
+			(Object.keys(STYLES) as StyleName[]).map((value) => ({ value, label: STYLES[value].label })),
+			'swing'
+		)
+	),
+	tempo: elsewhere(slider('Tempo', 'tempo', range(40, 260, 5), 120)),
+	bass: elsewhere(toggle('Bass', 'bass', true)),
+	drums: elsewhere(toggle('Drums', 'drums', true)),
+	loop: elsewhere(toggle('Loop', 'loop', true))
 };
 
 export type ViewOption = keyof typeof OPTIONS;
@@ -76,10 +96,13 @@ function readStored(name: ViewOption): unknown {
 const names = Object.keys(OPTIONS) as ViewOption[];
 const values = $state(Object.fromEntries(names.map((name) => [name, readStored(name)])));
 
-/** The options the panel shows, each with its control description. */
-export const VIEW_OPTIONS = names
-	.map((name) => ({ name, ...(OPTIONS[name] as Option<ValueOf<ViewOption>>) }))
-	.filter((option) => option.inPanel !== false);
+/** An option's control description, for showing it with a ChoiceControl. */
+export function optionControl<K extends ViewOption>(name: K) {
+	return { name, ...(OPTIONS[name] as Option<ValueOf<K>>) };
+}
+
+/** The options the panel shows. */
+export const VIEW_OPTIONS = names.map(optionControl).filter((option) => option.inPanel !== false);
 
 export const viewOptions = {
 	get<K extends ViewOption>(name: K): ValueOf<K> {

@@ -106,6 +106,15 @@ export const songStore = {
 		if (index === -1) return;
 		song.sections.splice(index + 1, 0, cloneSection($state.snapshot(song.sections[index])));
 	},
+	/** Moves a section to just before (or after) another one. */
+	moveSection(sectionId: string, targetId: string, after: boolean) {
+		if (sectionId === targetId) return;
+		const from = song.sections.findIndex((s) => s.id === sectionId);
+		if (from === -1) return;
+		const [moved] = song.sections.splice(from, 1);
+		const to = song.sections.findIndex((s) => s.id === targetId);
+		song.sections.splice(to === -1 ? from : to + (after ? 1 : 0), 0, moved);
+	},
 	deleteSection(sectionId: string) {
 		song.sections = song.sections.filter((s) => s.id !== sectionId);
 	},

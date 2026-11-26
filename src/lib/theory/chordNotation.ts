@@ -5,7 +5,7 @@ import { formatRomanNumeral, parseRomanNumeral } from './romanNumerals';
 import { degreeOfSemitone, type Chord, type Tonality } from './chords';
 
 /** Parses chord text in either notation into the shared Chord model, plus the key it's relative to. */
-function parseChord(text: string, isRoman: boolean, key: string): { chord: Chord; tonality: Tonality } {
+export function resolveChord(text: string, isRoman: boolean, key: string): { chord: Chord; tonality: Tonality } {
 	const tonality = parseKey(key);
 	return { chord: isRoman ? parseRomanNumeral(text, tonality) : parseChordSymbol(text), tonality };
 }
@@ -22,7 +22,7 @@ export function convertChord(
 	accidentalPref: Accidental
 ): string {
 	if (fromRoman === toRoman) return text;
-	const { chord, tonality } = parseChord(text, fromRoman, key);
+	const { chord, tonality } = resolveChord(text, fromRoman, key);
 	return toRoman ? formatRomanNumeral(chord, tonality, accidentalPref) : formatChordSymbol(chord, accidentalPref);
 }
 
@@ -36,7 +36,7 @@ export function chordDegrees(
 	key: string,
 	accidentalPref: Accidental
 ): { root: number; bass?: number } {
-	const { chord, tonality } = parseChord(text, isRoman, key);
+	const { chord, tonality } = resolveChord(text, isRoman, key);
 	const degreeOf = (semitone: number) => degreeOfSemitone(tonality, semitone, accidentalPref).degree;
 	return {
 		root: degreeOf(chord.rootSemitone),

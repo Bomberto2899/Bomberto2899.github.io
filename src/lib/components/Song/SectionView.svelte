@@ -7,6 +7,15 @@
 	import { chordDragActive } from '../../editor/chordDrag.svelte';
 	import { createBlankBar } from '../../model/blankSong';
 	import { viewOptions } from '../../state/viewOptions.svelte';
+	import { playbackCursor } from '../../playback/cursor.svelte';
+	import PlayCursor from './PlayCursor.svelte';
+	import {
+		isSectionDrag,
+		readSectionDrop,
+		sectionDrag,
+		startSectionDrag,
+		updateSectionDropTarget
+	} from '../../editor/sectionDrag.svelte';
 
 	let {
 		section,
@@ -18,6 +27,30 @@
 	let editing = $state(false);
 	let draft = $state('');
 	let inputEl = $state<HTMLInputElement | undefined>(undefined);
+	let sectionEl = $state<HTMLElement | undefined>(undefined);
+
+	let dropSide = $derived(
+		sectionDrag.target?.sectionId === section.id && sectionDrag.draggedId !== section.id
+			? sectionDrag.target.after
+				? 'after'
+				: 'before'
+			: null
+	);
+
+	function onSectionDragOver(event: DragEvent) {
+		if (!isSectionDrag(event) || !sectionEl) return;
+		event.preventDefault();
+		if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+		updateSectionDropTarget(event, section.id, sectionEl);
+	}
+
+	function onSectionDrop(event: DragEvent) {
+		if (!sectionEl) return;
+		const dropped = readSectionDrop(event, section.id, sectionEl);
+		if (!dropped) return;
+		event.preventDefault();
+		songStore.moveSection(dropped.draggedId, dropped.target.sectionId, dropped.target.after);
+	}
 
 	async function startRename() {
 		draft = section.name;
@@ -53,6 +86,17 @@
 		}
 	}
 
+	/**
+	 * Where the playback cursor sits in this section while it's minimised (its bars aren't drawn to
+	 * show it), as a bar number and beat; null when it's elsewhere or the section is open.
+	 */
+	let hiddenCursor = $derived.by(() => {
+		if (!collapsed) return null;
+		const cursor = playbackCursor.resolve(songStore.song);
+		const index = section.bars.findIndex((bar) => bar.id === cursor?.barId);
+		return index < 0 ? null : { barNumber: firstBarNumber + index, beat: cursor!.beat };
+	});
+
 	/** Stands in for the bar a chord dropped after the last bar creates. */
 	const ghostBar = createBlankBar();
 
@@ -64,8 +108,34 @@
 	});
 </script>
 
-<section class="section" class:collapsed>
-	<div class="section-header" class:unnamed={!section.name && !editing}>
+<section
+	bind:this={sectionEl}
+	class="section"
+	class:collapsed
+	class:dragging={sectionDrag.draggedId === section.id}
+	class:drop-before={dropSide === 'before'}
+	class:drop-after={dropSide === 'after'}
+	ondragover={onSectionDragOver}
+	ondrop={onSectionDrop}
+>
+	<!-- Minimised, the header takes the playback cursor in place of its bars, at the section's start. -->
+	<div
+		class="section-header"
+		class:unnamed={!section.name && !editing}
+		data-cursor-bar={collapsed ? section.bars[0]?.id : undefined}
+		data-cursor-beats={collapsed && section.bars.length > 0 ? 1 : undefined}
+	>
+		<span
+			class="grip"
+			draggable="true"
+			role="button"
+			tabindex="-1"
+			aria-label="Drag to reorder this section"
+			title="Drag to reorder this section"
+			ondragstart={(e) => startSectionDrag(e, section.id, sectionEl)}
+		>
+			⠿
+		</span>
 		<button
 			class="collapse"
 			onclick={() => (collapsed = !collapsed)}
@@ -87,6 +157,14 @@
 			<button class="name" onclick={startRename} title="Rename this section">
 				{section.name || '+ Name section'}
 			</button>
+		{/if}
+		{#if hiddenCursor}
+			<span class="cursor-slot">
+				<PlayCursor
+					left="50%"
+					title="Playback starts in this section, at bar {hiddenCursor.barNumber} beat {hiddenCursor.beat}. Drag to move it."
+				/>
+			</span>
 		{/if}
 		{#if collapsed}
 			<span class="summary">
@@ -132,7 +210,53 @@
 
 <style>
 	.section {
-		margin-top: 0.75rem;
+		position: relative;
+		/* Padding rather than margin, so the gap between sections still takes a dropped section. */
+		padding-top: 0.75rem;
+	}
+
+	.section.dragging {
+		opacity: 0.4;
+	}
+
+	/* A line where a dragged section would land. */
+	.drop-before::before,
+	.drop-after::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		height: 2px;
+		border-radius: 1px;
+		background: var(--accent);
+		pointer-events: none;
+	}
+
+	.drop-before::before {
+		top: 0.3rem;
+	}
+
+	.drop-after::after {
+		bottom: -0.45rem;
+	}
+
+	.grip {
+		margin-left: -1rem;
+		width: 1rem;
+		text-align: center;
+		font-size: 0.9rem;
+		color: var(--text-ghost);
+		cursor: grab;
+		user-select: none;
+		opacity: 0;
+	}
+
+	.section-header:hover .grip {
+		opacity: 1;
+	}
+
+	.grip:hover {
+		color: var(--accent);
 	}
 
 	.section-header {
@@ -192,6 +316,14 @@
 		color: var(--accent);
 	}
 
+	/* Room for the playback cursor beside the summary of a minimised section. */
+	.cursor-slot {
+		position: relative;
+		align-self: stretch;
+		width: 1rem;
+		margin-top: 0.45rem;
+	}
+
 	.summary {
 		font-size: 0.8rem;
 		color: var(--text-faint);
@@ -248,6 +380,7 @@
 			display: block;
 		}
 
+		.grip,
 		.collapse,
 		.summary,
 		.section-action,
